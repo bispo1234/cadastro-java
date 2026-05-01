@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            color: #333;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        button:hover { background: #4338ca; }
+
+        #mensagem {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .sucesso { color: green; }
+        .erro    { color: red;   }
+
+        .lista {
+            margin-top: 2rem;
+        }
+
+        .lista h3 {
+            margin-bottom: 0.75rem;
+            color: #555;
+        }
+
+        .usuario-item {
+            background: #f8f8f8;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Cadastro de Usuário</h2>
+
+    <input type="text"     id="username" placeholder="Username" />
+    <input type="password" id="password" placeholder="Senha" />
+
+    <button onclick="cadastrar()">Cadastrar</button>
+    <button onclick="listar()"
+            style="margin-top: 0.5rem; background: #6b7280;">
+        Ver usuários cadastrados
+    </button>
+
+    <p id="mensagem"></p>
+
+    <div class="lista" id="lista"></div>
+</div>
+
+<script>
+    const API = "http://localhost:8080/api/users";
+
+    async function cadastrar() {
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+        const msg      = document.getElementById("mensagem");
+
+        try {
+            const res = await fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                msg.className = "sucesso";
+                msg.textContent = `Usuário "${data.username}" cadastrado com sucesso! ID: ${data.id}`;
+            } else {
+                msg.className = "erro";
+                msg.textContent = data.error || JSON.stringify(data);
+            }
+
+        } catch (e) {
+            msg.className = "erro";
+            msg.textContent = "Erro ao conectar com a API. O servidor está rodando?";
+        }
+    }
+
+    async function listar() {
+        const lista = document.getElementById("lista");
+
+        try {
+            const res  = await fetch(API);
+            const data = await res.json();
+
+            if (data.length === 0) {
+                lista.innerHTML = "<p style='color:#888'>Nenhum usuário cadastrado.</p>";
+                return;
+            }
+
+            lista.innerHTML = "<h3>Usuários cadastrados</h3>" +
+                data.map(u =>
+                    `<div class="usuario-item">👤 <strong>${u.username}</strong> — ID: ${u.id}</div>`
+                ).join("");
+
+        } catch (e) {
+            lista.innerHTML = "<p style='color:red'>Erro ao buscar usuários.</p>";
+        }
+    }
+</script>
+
+</body>
+</html>
